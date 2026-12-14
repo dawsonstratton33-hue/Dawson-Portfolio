@@ -1,0 +1,31 @@
+/* Custom styles load after the Bootstrap theme. */
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+.masthead { margin-bottom: 35px; }
+.masthead .page-heading { padding: 135px 0 95px; }
+.masthead .page-heading h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+.resume-content, .home-content { max-width: 980px; }
+.resume-content { font-family: Arial, sans-serif; font-size: 17px; line-height: 1.65; }
+.resume-content section { padding: 25px 0; border-bottom: 1px solid #dce1e5; }
+.resume-content h2 { color: #244e60; font-size: 28px; margin-bottom: 24px; }
+.resume-content h3 { font-size: 21px; margin: 0 0 5px; }
+.resume-content p { margin: 10px 0; }
+.resume-entry { margin-bottom: 30px; }
+.employer { font-weight: bold; }
+.entry-meta { color: #59636c; font-size: 15px; }
+.resume-content ul { padding-left: 24px; }
+.resume-content li { margin-bottom: 7px; }
+.resume-jump { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 15px; }
+.resume-jump a { border: 1px solid #becbd1; border-radius: 4px; padding: 7px 12px; font-size: 15px; font-weight: bold; }
+.resume-jump a:hover { background: #eef4f6; }
+.skills-list ul { columns: 2; }
+.references { color: #59636c; padding-top: 20px; }
+.home-content { padding-bottom: 60px; }
+.home-links { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.home-card { display: block; padding: 24px; border: 1px solid #ced8dd; border-radius: 5px; }
+.home-card h3 { font-size: 24px; }
+.home-card p { font-size: 18px; }
+.home-card span { font-weight: bold; color: #245c6f; }
+.home-card:hover { background: #f2f6f7; }
+a:focus-visible { outline: 3px solid #b38616; outline-offset: 4px; }
+@media(max-width: 600px) { .home-links { grid-template-columns: 1fr; } .skills-list ul { columns: 1; } }
+@media print { #mainNav, .masthead, footer, .resume-jump { display: none; } .resume-content { max-width: 100%; font-size: 12px; } .resume-entry { break-inside: avoid; } }

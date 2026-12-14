@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pickleball Round Robin | Dawson Stratton</title>
+  <!-- IS 201 section 001. Starter built with ChatGPT assistance. -->
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; color: #20352d; background: #f1f5f1; line-height: 1.5; }
+    header { background: #214d3c; color: white; padding: 30px max(20px, calc((100% - 1100px)/2)); }
+    header a { color: #e4f3b8; }
+    h1 { margin: 10px 0; font-size: clamp(26px, 4vw, 36px); }
+    h2 { margin: 0 0 12px; font-size: 22px; }
+    h3 { margin: 0; font-size: 18px; }
+    header p { margin: 0; max-width: 650px; }
+    main { max-width: 1140px; margin: auto; padding: 24px 20px 50px; }
+    section { background: white; padding: 22px; margin-bottom: 22px; border: 1px solid #ccd8cf; border-radius: 8px; }
+    .setup { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    label { display: block; font-weight: bold; margin-bottom: 6px; }
+    input, textarea, button { font: inherit; }
+    input, textarea { border: 1px solid #8c9f93; border-radius: 4px; padding: 10px; max-width: 100%; }
+    textarea { width: 100%; min-height: 215px; resize: vertical; }
+    .options { display: flex; gap: 18px; flex-wrap: wrap; }
+    .options input { width: 100px; }
+    .hint { color: #52665a; font-size: 14px; }
+    button { background: #285c46; color: white; border: 1px solid #285c46; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    button:hover { background: #163c2b; }
+    button.secondary { color: #254f3c; background: white; }
+    button.secondary:hover { background: #eaf0eb; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid #b28a16; outline-offset: 3px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    #message { margin: 15px 0 0; font-weight: bold; }
+    .error { color: #a12626; }
+    .summary { padding: 12px 16px; background: #e7efdc; margin-bottom: 20px; border-radius: 4px; }
+    .round { padding: 18px 0; border-top: 1px solid #d7e0d9; }
+    .round:first-child { border-top: 0; }
+    .rest { margin: 6px 0 12px; color: #52665a; }
+    .match { display: grid; grid-template-columns: 75px 1fr 80px 24px 80px 1fr; gap: 10px; align-items: center; padding: 12px; margin-top: 8px; background: #f4f7f4; border-radius: 4px; }
+    .match input { width: 80px; background: white; }
+    .match input[aria-invalid="true"] { border: 2px solid #a12626; }
+    .team { font-weight: bold; }
+    .versus { text-align: center; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { border-bottom: 1px solid #d7e0d9; padding: 10px; white-space: nowrap; }
+    th { background: #edf3ed; }
+    footer { text-align: center; font-size: 14px; color: #52665a; padding: 0 20px 25px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 720px) {
+      .setup { grid-template-columns: 1fr; gap: 16px; }
+      .match { grid-template-columns: 1fr 70px; }
+      .court { grid-column: 1 / -1; }
+      .match input { width: 70px; }
+      .versus { display: none; }
+      .team-b { grid-column: 1; grid-row: 3; }
+      .score-b { grid-column: 2; grid-row: 3; }
+      section { padding: 16px; }
+    }
+    @media print {
+      body { background: white; }
+      #setup, .actions, header a, footer, #message { display: none; }
+      section { border: 0; }
+      .round { break-inside: avoid; }
+      header { background: white; color: black; padding: 10px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="scratch.html">&larr; Back to pickleball page</a>
+    <h1>Pickleball Round Robin</h1>
+    <p>Rotate partners, share court time, and keep track of your doubles games.</p>
+  </header>
+  <main>
+    <section id="setup">
+      <h2>1. Set up your games</h2>
+      <form id="setup-form">
+        <div class="setup">
+          <div>
+            <label for="players">Player names</label>
+            <textarea id="players" placeholder="Dawson&#10;Olivia&#10;Alex&#10;Jordan" required></textarea>
+            <div class="hint">One player per line. Use unique names for 4–32 players.</div>
+          </div>
+          <div>
+            <div class="options">
+              <div><label for="courts">Courts</label><input id="courts" type="number" min="1" max="8" value="1" required></div>
+              <div><label for="rounds">Rounds</label><input id="rounds" type="number" min="1" max="20" value="6" required></div>
+            </div>
+            <p>Each court needs four players. Extra players rest, and rest turns rotate as evenly as possible.</p>
+            <p class="hint">The scheduler tries to avoid repeat partners and opponents. Repeats can happen, especially with small groups or many rounds.</p>
+            <p class="hint">Generating again replaces the current schedule and its scores after confirmation.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit">Generate schedule</button>
+          <button type="button" class="secondary" id="example">Load example names</button>
+        </div>
+      </form>
+    </section>
+    <p id="message" role="status" aria-live="polite"></p>
+    <div id="results" hidden>
+      <div id="summary" class="summary"></div>
+      <section>
+        <h2>2. Play and enter scores</h2>
+        <p class="hint">Enter both teams’ final scores. Whole numbers from 0–99, with no ties. Each partner receives the team result. Blank or invalid results do not count.</p>
+        <div id="schedule"></div>
+      </section>
+      <section>
+        <h2>3. Standings</h2>
+        <p class="hint">Ranked by wins, then point difference, then points scored. Players with identical results share a rank. Rest turns cover the entire schedule; played games count completed scores only.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Played</th><th scope="col">Wins</th><th scope="col">Losses</th><th scope="col">Points for</th><th scope="col">Points against</th><th scope="col">Difference</th><th scope="col">Rest turns</th></tr></thead>
+            <tbody id="standings"></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button id="print" type="button">Print schedule</button>
+          <button id="clear" type="button" class="secondary">Clear scores</button>
+          <button id="reset" type="button" class="secondary">Reset everything</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>Dawson Stratton · IS 201, section 001 · Created with ChatGPT assistance.<br>Schedules and scores save in this browser when browser storage is available.</footer>
+  <script>
+    // State contains names, settings, rounds, and scores. Player numbers refer to names.
+    const storageKey = 'dawson-pickleball-round-robin-v1';
+    let state = null;
+    const byId = id => document.getElementById(id);
+    const pairKey = (a, b) => a < b ? a + ':' + b : b + ':' + a;
+
+    function shuffle(items) {
+      const result = [...items];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    // Pick players with the fewest scheduled games first, keeping rest turns balanced.
+    // Try different team arrangements and prefer fewer repeated partnerships/opponents.
+    function createSchedule(names, courts, roundCount) {
+      const players = names.map((_, i) => i);
+      const games = names.map(() => 0);
+      const partners = new Map();
+      const opponents = new Map();
+      const rounds = [];
+      for (let round = 0; round < roundCount; round++) {
+        const ordered = shuffle(players).sort((a, b) => games[a] - games[b]);
+        const selected = ordered.slice(0, courts * 4);
+        const resting = players.filter(id => !selected.includes(id));
+        let best = null;
+        let bestCost = Infinity;
+        for (let attempt = 0; attempt < 300; attempt++) {
+          const candidate = shuffle(selected);
+          let cost = 0;
+          for (let i = 0; i < candidate.length; i += 4) {
+            const [a, b, c, d] = candidate.slice(i, i + 4);
+            cost += 1000 * ((partners.get(pairKey(a, b)) || 0) + (partners.get(pairKey(c, d)) || 0));
+            for (const x of [a, b]) for (const y of [c, d]) cost += 10 * (opponents.get(pairKey(x, y)) || 0);
+          }
+          if (cost < bestCost) { bestCost = cost; best = candidate; }
+        }
+        const matches = [];
+        for (let i = 0; i < best.length; i += 4) {
+          const teamA = best.slice(i, i + 2);
+          const teamB = best.slice(i + 2, i + 4);
+          for (const team of [teamA, teamB]) {
+            const key = pairKey(...team);
+            partners.set(key, (partners.get(key) || 0) + 1);
+          }
+          for (const a of teamA) for (const b of teamB) {
+            const key = pairKey(a, b);
+            opponents.set(key, (opponents.get(key) || 0) + 1);
+          }
+          matches.push({ teamA, teamB, scoreA: '', scoreB: '' });
+        }
+        selected.forEach(id => games[id]++);
+        rounds.push({ resting, matches });
+      }
+      return { names, courts, roundCount, rounds };
+    }
+
+    function validResult(match) {
+      const valid = value => /^\d{1,2}$/.test(String(value));
+      return valid(match.scoreA) && valid(match.scoreB) && Number(match.scoreA) !== Number(match.scoreB);
+    }
+
+    function calculateStandings(data) {
+      const rows = data.names.map((name, id) => ({ name, id, played: 0, wins: 0, losses: 0, for: 0, against: 0, rests: 0 }));
+      data.rounds.forEach(round => {
+        round.resting.forEach(id => rows[id].rests++);
+        round.matches.forEach(match => {
+          if (!validResult(match)) return;
+          const a = Number(match.scoreA), b = Number(match.scoreB);
+          [[match.teamA, a, b], [match.teamB, b, a]].forEach(([team, scored, allowed]) => {
+            team.forEach(id => {
+              const row = rows[id];
+              row.played++; row.for += scored; row.against += allowed;
+              if (scored > allowed) row.wins++; else row.losses++;
+            });
+          });
+        });
+      });
+      return rows.sort((a, b) => b.wins - a.wins || (b.for - b.against) - (a.for - a.against) || b.for - a.for || a.name.localeCompare(b.name));
+    }
+
+    // Use textContent for names, so typed text is displayed rather than treated as HTML.
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function showMessage(text, error = false) {
+      byId('message').textContent = text;
+      byId('message').className = error ? 'error' : '';
+    }
+
+    function save() {
+      try { localStorage.setItem(storageKey, JSON.stringify(state)); }
+      catch { showMessage('The app works, but this browser could not save it. Keep this page open to retain scores.', true); }
+    }
+
+    function renderStandings() {
+      const body = byId('standings');
+      body.replaceChildren();
+      const rows = calculateStandings(state);
+      let rank = 1;
+      rows.forEach((row, index) => {
+        const previous = rows[index - 1];
+        if (previous && (row.wins !== previous.wins || row.for - row.against !== previous.for - previous.against || row.for !== previous.for)) rank = index + 1;
+        const tr = element('tr');
+        [rank, row.name, row.played, row.wins, row.losses, row.for, row.against, row.for - row.against, row.rests].forEach(value => tr.append(element('td', value)));
+        body.append(tr);
+      });
+    }
+
+    function renderSchedule() {
+      byId('results').hidden = !state;
+      if (!state) return;
+      byId('summary').textContent = `${state.names.length} players · ${state.courts} court(s) · ${state.roundCount} rounds · ${state.courts * state.roundCount} matches`;
+      const schedule = byId('schedule');
+      schedule.replaceChildren();
+      state.rounds.forEach((round, roundIndex) => {
+        const container = element('div', undefined, 'round');
+        container.append(element('h3', 'Round ' + (roundIndex + 1)));
+        container.append(element('p', 'Resting: ' + (round.resting.length ? round.resting.map(id => state.names[id]).join(', ') : 'Nobody'), 'rest'));
+        round.matches.forEach((match, courtIndex) => {
+          const row = element('div', undefined, 'match');
+          const nameA = match.teamA.map(id => state.names[id]).join(' + ');
+          const nameB = match.teamB.map(id => state.names[id]).join(' + ');
+          const inputs = [];
+          const checkScores = () => {
+            const entered = match.scoreA !== '' && match.scoreB !== '';
+            inputs.forEach(input => input.setAttribute('aria-invalid', String(entered && !validResult(match))));
+          };
+          const scoreInput = (field, team, className) => {
+            const input = element('input', undefined, className);
+            input.type = 'number'; input.min = '0'; input.max = '99'; input.step = '1'; input.placeholder = '—';
+            input.value = match[field];
+            input.setAttribute('aria-label', `Round ${roundIndex + 1}, court ${courtIndex + 1}, ${team} score`);
+            input.addEventListener('input', () => {
+              match[field] = input.value;
+              checkScores(); save(); renderStandings();
+            });
+            inputs.push(input);
+            return input;
+          };
+          row.append(element('span', 'Court ' + (courtIndex + 1), 'court'), element('span', nameA, 'team'), scoreInput('scoreA', nameA, 'score-a'), element('span', 'vs', 'versus'), scoreInput('scoreB', nameB, 'score-b'), element('span', nameB, 'team team-b'));
+          checkScores(); container.append(row);
+        });
+        schedule.append(container);
+      });
+      renderStandings();
+    }
+
+    byId('setup-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const names = byId('players').value.split(/\r?\n/).map(name => name.trim()).filter(Boolean);
+      const courts = Number(byId('courts').value), rounds = Number(byId('rounds').value);
+      if (names.length < 4 || names.length > 32) return showMessage('Enter between 4 and 32 players.', true);
+      if (names.some(name => name.length > 40)) return showMessage('Keep each player name to 40 characters or fewer.', true);
+      if (new Set(names.map(name => name.toLowerCase())).size !== names.length) return showMessage('Use a unique name for each player. Add a last initial if needed.', true);
+      if (!Number.isInteger(courts) || courts < 1 || courts > 8 || courts * 4 > names.length) return showMessage('Choose 1–8 courts with at least four players per court.', true);
+      if (!Number.isInteger(rounds) || rounds < 1 || rounds > 20) return showMessage('Choose between 1 and 20 rounds.', true);
+      if (state && !confirm('Replace the current schedule and all its scores?')) return;
+      state = createSchedule(names, courts, rounds);
+      showMessage('Schedule ready. Scroll down to see the rounds.'); save(); renderSchedule();
+    });
+
+    byId('example').addEventListener('click', () => {
+      byId('players').value = 'Dawson\nOlivia\nAlex\nJordan\nTaylor\nMorgan\nSam\nCasey';
+      byId('courts').value = 2;
+      byId('rounds').value = 6;
+      showMessage('Example names loaded. Click Generate schedule to begin.');
+    });
+    byId('print').addEventListener('click', () => window.print());
+    byId('clear').addEventListener('click', () => {
+      if (!confirm('Clear all scores and keep this schedule?')) return;
+      state.rounds.forEach(round => round.matches.forEach(match => { match.scoreA = ''; match.scoreB = ''; }));
+      showMessage('Scores cleared.'); save(); renderSchedule();
+    });
+    byId('reset').addEventListener('click', () => {
+      if (!confirm('Remove the schedule, scores, and player names?')) return;
+      state = null;
+      byId('setup-form').reset(); save(); renderSchedule(); showMessage('Ready for a new group.');
+    });
+
+    // Restore a previous session when the saved format is valid.
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (saved && Array.isArray(saved.names) && saved.names.length >= 4 && saved.names.length <= 32 && saved.names.every(name => typeof name === 'string') && Number.isInteger(saved.courts) && saved.courts >= 1 && saved.courts * 4 <= saved.names.length && Number.isInteger(saved.roundCount) && saved.roundCount >= 1 && saved.roundCount <= 20 && Array.isArray(saved.rounds) && saved.rounds.length === saved.roundCount && saved.rounds.every(round => Array.isArray(round.resting) && Array.isArray(round.matches) && round.matches.length === saved.courts && [...round.resting, ...round.matches.flatMap(match => [...match.teamA, ...match.teamB])].length === saved.names.length && new Set([...round.resting, ...round.matches.flatMap(match => [...match.teamA, ...match.teamB])]).size === saved.names.length && [...round.resting, ...round.matches.flatMap(match => [...match.teamA, ...match.teamB])].every(id => Number.isInteger(id) && id >= 0 && id < saved.names.length) && round.matches.every(match => match.teamA.length === 2 && match.teamB.length === 2))) {
+        state = saved;
+        byId('players').value = state.names.join('\n'); byId('courts').value = state.courts; byId('rounds').value = state.roundCount;
+        renderSchedule(); showMessage('Your previous schedule has been restored.');
+      }
+    } catch { showMessage('Saved data could not be loaded. You can generate a new schedule.'); }
+  </script>
+</body>
+</html>
